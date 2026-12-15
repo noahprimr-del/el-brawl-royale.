@@ -68,8 +68,6 @@ function addPlayer(socket, room, name) {
   room.players.set(socket.id, { id: socket.id, name: safeName(name), team, ready: false, x: 0, y: 0, hp: 100 });
   socket.join(room.id);
   socketRoom.set(socket.id, room.id);
-  socket.emit('room:joined', publicRoom(room));
-  io.to(room.id).emit('room:state', publicRoom(room));
   return true;
 }
 function emitError(socket, code, message) { socket.emit('server:error', { code, message }); }
@@ -87,11 +85,11 @@ io.on('connection', socket => {
     if (!room) room = createRoom(mode);
     if (!addPlayer(socket, room, name)) return emitError(socket, 'ROOM_FULL', 'Partida cheia.');
     waiting.set(socket.id, mode);
-    if (room.players.size === room.capacity) {
-      room.status = 'ready';
-      io.to(room.id).emit('match:ready', publicRoom(room));
-      io.to(room.id).emit('room:state', publicRoom(room));
-    }
+    if (room.players.size === room.capacity) room.status = 'ready';
+    const snapshot = publicRoom(room);
+    socket.emit('room:joined', snapshot);
+    io.to(room.id).emit('room:state', snapshot);
+    if (room.status === 'ready') io.to(room.id).emit('match:ready', snapshot);
   });
   socket.on('game:relay', message => {
     const id = socketRoom.get(socket.id), room = rooms.get(id);
