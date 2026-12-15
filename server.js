@@ -98,7 +98,10 @@ io.on('connection', socket => {
     let size;
     try { size = Buffer.byteLength(JSON.stringify(message), 'utf8'); } catch (_) { return; }
     if (size > 24000) return;
-    socket.to(id).emit('game:relay', message);
+    // Estados de posição são descartáveis: não acumular pacotes antigos
+    // quando a conexão oscilar. Projéteis continuam confiáveis.
+    if (message.t === 's') socket.to(id).volatile.emit('game:relay', message);
+    else socket.to(id).emit('game:relay', message);
   });
   socket.on('room:leave', () => { waiting.delete(socket.id); leaveRoom(socket); });
   socket.on('player:ready', value => {
