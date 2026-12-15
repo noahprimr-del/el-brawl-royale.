@@ -76,6 +76,13 @@ io.on('connection', socket => {
   socket.emit('server:hello', { version: '0.1.0', modes: MODES });
   socket.on('queue:join', ({ mode, name } = {}) => {
     if (!MODES[mode]) return emitError(socket, 'INVALID_MODE', 'Modo inválido.');
+    // Pedido repetido do mesmo modo não deve retirar o jogador da sala atual.
+    const currentId = socketRoom.get(socket.id);
+    const currentRoom = currentId && rooms.get(currentId);
+    if (currentRoom && currentRoom.mode === mode) {
+      socket.emit('room:joined', publicRoom(currentRoom));
+      return;
+    }
     const now = Date.now();
     if (now - (lastAction.get(socket.id) || 0) < 700) return emitError(socket, 'RATE_LIMIT', 'Aguarde um instante.');
     lastAction.set(socket.id, now);
