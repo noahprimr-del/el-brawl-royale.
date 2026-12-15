@@ -2,6 +2,7 @@
 
 const http = require('node:http');
 const crypto = require('node:crypto');
+const path = require('node:path');
 const express = require('express');
 const cors = require('cors');
 const { Server } = require('socket.io');
@@ -13,7 +14,7 @@ app.disable('x-powered-by');
 app.use(cors({ origin: CLIENT_ORIGIN === '*' ? true : CLIENT_ORIGIN.split(',').map(s => s.trim()) }));
 app.use(express.json({ limit: '16kb' }));
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'el-brawl-royale', uptime: Math.round(process.uptime()) }));
-app.get('/', (_req, res) => res.type('text').send('EL BRAWL ROYALE multiplayer server'));
+app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
 const server = http.createServer(app);
 const io = new Server(server, {
