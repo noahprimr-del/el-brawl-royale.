@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EL BRAWL ROYALE — Teste online</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101321;color:#f6f3ff;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:18px}
+main{width:min(100%,520px);background:#20243a;border:1px solid #414765;border-radius:20px;padding:22px;box-shadow:0 16px 50px #0006}
+h1{margin:0 0 6px;color:#ffd23f}p{color:#c7cbe0;line-height:1.45}label{display:block;margin:14px 0 6px;font-weight:700}
+input,select,button{width:100%;padding:13px;border-radius:11px;border:1px solid #596080;background:#111629;color:#fff;font:inherit}
+button{margin-top:14px;background:#ffbd22;color:#241a35;border:0;font-weight:900}
+button.secondary{background:#414765;color:#fff}button:disabled{opacity:.45}
+#status{margin-top:16px;padding:14px;background:#111629;border-radius:12px;white-space:pre-wrap;min-height:74px}
+small{color:#aeb5d1}.players{margin:12px 0;padding:0;list-style:none}.players li{padding:8px;border-bottom:1px solid #414765}
+</style>
+</head>
+<body><main>
+<h1>EL BRAWL ROYALE</h1><strong>Teste de conexão multiplayer</strong>
+<p>Esta página testa conexão, filas e salas do servidor. Ainda não inicia combate dentro do jogo.</p>
+<label for="server">Endereço do servidor</label>
+<input id="server" placeholder="https://seu-servidor.onrender.com" autocomplete="url">
+<label for="name">Nome do jogador</label><input id="name" maxlength="18" value="Jogador">
+<label for="mode">Modo de teste</label>
+<select id="mode"><option value="x1">X1 — 1 contra 1 (2 vagas)</option><option value="cs_ranked">CS Ranked — 5v5 (10 vagas)</option><option value="training">Treinamento (10 vagas)</option><option value="classic">Clássico (50 vagas)</option><option value="ranked">Ranqueada (50 vagas)</option></select>
+<button id="connect">Conectar ao servidor</button>
+<button id="join" disabled>Entrar na fila</button><button id="leave" class="secondary" disabled>Sair da sala</button>
+<div id="status">Aguardando endereço do servidor.</div><ul class="players" id="players"></ul>
+<small>Use dois dispositivos para testar o X1. Os dois precisam usar o mesmo endereço do servidor.</small>
+</main>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let socket=null,room=null;
+function status(s){$('status').textContent=s}
+function render(r){room=r;$('players').innerHTML='';(r?.players||[]).forEach(p=>{const li=document.createElement('li');li.textContent=p.name+(p.team?' — Equipe '+p.team:'')+(p.ready?' ✓':'');$('players').append(li)});if(r)status('Sala '+r.id+' • '+r.mode+' • '+r.players.length+'/'+r.capacity+' jogadores • '+r.status)}
+$('connect').onclick=()=>{const url=$('server').value.trim().replace(/\/$/,'');if(!/^https?:\/\//i.test(url)){status('Informe um endereço HTTPS ou HTTP válido.');return}if(typeof io!=='function'){status('Não foi possível carregar o cliente Socket.IO. Verifique sua internet.');return}if(socket)socket.disconnect();status('Conectando...');socket=io(url,{transports:['websocket','polling'],timeout:12000});socket.on('connect',()=>{status('Conectado! ID: '+socket.id);$('join').disabled=false});socket.on('connect_error',e=>status('Falha na conexão: '+e.message));socket.on('server:hello',m=>status('Servidor conectado • versão '+m.version));socket.on('room:joined',render);socket.on('room:state',render);socket.on('match:ready',r=>{render(r);status('Partida pronta! Sala '+r.id+' • '+r.players.length+' jogadores. O combate ainda não está integrado.')});socket.on('server:error',e=>status((e.code||'ERRO')+': '+e.message));socket.on('disconnect',()=>{$('join').disabled=true;$('leave').disabled=true;status('Conexão encerrada.')})};
+$('join').onclick=()=>{if(!socket?.connected)return;socket.emit('queue:join',{mode:$('mode').value,name:$('name').value});$('leave').disabled=false;status('Procurando uma sala...')};
+$('leave').onclick=()=>{socket?.emit('room:leave');room=null;$('players').innerHTML='';$('leave').disabled=true;status('Você saiu da sala.')};
+</script></body></html>
