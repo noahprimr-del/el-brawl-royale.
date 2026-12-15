@@ -308,33 +308,43 @@ function renderSt(){const b=(k,v,t2)=>'<button data-k="'+k+'" data-v="'+v+'" cla
  $('stb').innerHTML='<h4>Gráficos</h4>'+row('Qualidade',b('gq',0,'Baixo')+b('gq',1,'Médio')+b('gq',2,'Alto'))+row('Limite de FPS',b('fps',30,'30')+b('fps',45,'45')+b('fps',60,'60')+b('fps',999,'Máx'))+row('Mostrar FPS',b('sf',0,'Não')+b('sf',1,'Sim'))+'<h4>Controles</h4>'+row('Tamanho dos joysticks',st2('js'))+row('Tamanho dos botões',st2('bz'))+row('Tamanho da barra de itens',st2('hs'))+row('Opacidade dos controles',st2('op'))+row('Zoom da câmera',st2('zm'))+row('Pegar itens',b('ap',1,'Automático')+b('ap',0,'Manual'))+'<div class="frr"><button data-k="hud">Personalizar HUD</button><button data-k="reset">Restaurar padrão</button></div>'}
 function openSt(){renderSt();$('st').style.display='flex'}
 function frSt(m){$('frs').textContent=m}
-let onlineSocket=null;
+let onlineSocket=null,onlineX1Started=false,onlineX1HandlersAttached=false;
+function beginOnlineX1(room){
+ if(onlineX1Started||!room||room.mode!=='x1'||!Array.isArray(room.players)||room.players.length<2)return;
+ if(!onlineSocket||!onlineSocket.connected)return;
+ onlineX1Started=true;
+ net={host:room.players[0].id===onlineSocket.id,send(o){if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('game:relay',o)},tm:0,dm:0,hc:0};
+ mode='net';updHome();$('fr').style.display='none';toast('Oponente encontrado! Iniciando X1...');
+ startDuel(true);
+}
 function queueOnlineX1(){
- if(typeof window.io!=='function'){frSt('Não foi possível carregar a biblioteca de conexão. Recarregue o jogo.');return}
- if(onlineSocket&&onlineSocket.connected){frSt('Procurando outro jogador no X1...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'});return}
+ if(typeof window.io!=='function'){frSt('Biblioteca de conexão não carregou. Recarregue o jogo.');return}
+ onlineX1Started=false;
  frSt('Conectando ao servidor...');
- onlineSocket=window.io('https://el-brawl-royale.onrender.com',{transports:['websocket','polling'],timeout:15000,reconnection:true});
- onlineSocket.once('connect',()=>{frSt('Conectado! Procurando outro jogador...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'})});
- let x1Started=false;
- function beginOnlineX1(room){
-  if(x1Started||!room||room.mode!=='x1'||!Array.isArray(room.players)||room.players.length<2)return;
-  if(room.status!=='ready'&&room.players.length<2)return;
-  x1Started=true;
-  net={host:room.players[0].id===onlineSocket.id,send(o){if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('game:relay',o)},tm:0,dm:0,hc:0};
-  mode='net';updHome();$('fr').style.display='none';toast('Oponente encontrado! Iniciando X1...');
-  startDuel(true);
+ if(!onlineSocket){
+  onlineSocket=window.io('https://el-brawl-royale.onrender.com',{transports:['websocket','polling'],timeout:20000,reconnection:true});
  }
- onlineSocket.on('room:state',room=>{
-  if(!room||room.mode!=='x1')return;
-  if(room.status==='waiting')frSt('Na fila X1: '+room.players.length+'/2 jogadores. Aguardando adversário...');
-  if(room.status==='ready')beginOnlineX1(room);
- });
- onlineSocket.on('room:joined',room=>beginOnlineX1(room));
- onlineSocket.on('match:ready',beginOnlineX1);
- onlineSocket.on('game:relay',message=>onNet(message));
- onlineSocket.on('server:error',e=>frSt(e&&e.message?e.message:'Erro no servidor.'));
- onlineSocket.on('connect_error',()=>frSt('Falha ao conectar. Tente novamente em alguns segundos.'));
- onlineSocket.on('disconnect',()=>{if(duel&&duel.net){net=null;started=false;toHome();toast('Conexão perdida. Entre novamente na fila.')}frSt('Desconectado do servidor.')});
+ if(!onlineX1HandlersAttached){
+  onlineX1HandlersAttached=true;
+  onlineSocket.on('connect',()=>{frSt('Conectado! Procurando outro jogador...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'})});
+  onlineSocket.on('room:joined',room=>{if(room&&room.players)frSt('Na fila X1: '+room.players.length+'/2 jogadores.');beginOnlineX1(room)});
+  onlineSocket.on('room:state',room=>{
+   if(!room||room.mode!=='x1')return;
+   if(room.status==='waiting')frSt('Na fila X1: '+room.players.length+'/2 jogadores. Aguardando adversário...');
+   beginOnlineX1(room);
+  });
+  onlineSocket.on('match:ready',beginOnlineX1);
+  onlineSocket.on('game:relay',message=>onNet(message));
+  onlineSocket.on('server:error',e=>frSt(e&&e.message?e.message:'Erro no servidor.'));
+  onlineSocket.on('connect_error',e=>frSt('Falha ao conectar: '+(e&&e.message?e.message:'tente novamente.')));
+  onlineSocket.on('disconnect',()=>{if(duel&&duel.net){net=null;started=false;toHome();toast('Conexão perdida. Entre novamente na fila.')}frSt('Desconectado do servidor.')});
+ }
+ if(onlineSocket.connected){
+  frSt('Conectado! Procurando outro jogador...');
+  onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'});
+ }else if(onlineSocket.active===false){
+  onlineSocket.connect();
+ }
 }
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};let pcx=null;
 function iceDone(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,5000)})}
