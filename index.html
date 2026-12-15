@@ -126,11 +126,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="sh"><div class="cph"><span>Loja</span><span id="shc"></span><button id="shx" class="nb">✕</button></div><div class="tabs"><button class="on" data-t="0">Skins</button><button data-t="1">Armas</button></div><div id="sg"></div><div class="note">Itens apenas visuais: não dão nenhuma vantagem em combate.</div></div>
 <div id="sq"><div class="cph"><span>Esquadrão</span><button id="sqx" class="nb">✕</button></div><div id="sqb"></div><div class="note">Seus aliados são controlados pela IA e lutam ao seu lado. Toque em Trocar para mudar o personagem deles.</div></div>
 <div id="st"><div class="cph"><span>Configurações</span><button id="stx" class="nb">✕</button></div><div id="stb"></div></div>
-<div id="fr"><div class="cph"><span>Amigos</span><button id="frx" class="nb">✕</button></div><div id="frb"><div id="frs">Duelo 1 x 1 com um amigo, sem servidor: vocês trocam um código pelo WhatsApp.</div><div class="frr"><button id="frh">Criar sala</button><button id="frg">Entrar em sala</button></div><textarea id="frc" placeholder="Seu código aparece aqui" readonly></textarea><div class="frr"><button id="frcp">Copiar código</button></div><textarea id="fri" placeholder="Cole aqui o código do amigo"></textarea><div class="frr"><button id="frok">Conectar</button></div><div class="note">Anfitrião: Criar sala, envie o código, cole a resposta do amigo e toque em Conectar. Amigo: cole o código do anfitrião, toque em Entrar em sala e devolva o código gerado. Depois, escolha o modo Amigos no lobby e toque em JOGAR nos dois celulares.</div></div></div>
+<div id="fr"><div class="cph"><span>Amigos</span><button id="frx" class="nb">✕</button></div><div id="frb"><div id="frs">Duelo 1 x 1 com um amigo, sem servidor: vocês trocam um código pelo WhatsApp.</div><div class="frr"><button id="frq">Buscar X1 Online</button></div><div class="frr"><button id="frh">Criar sala</button><button id="frg">Entrar em sala</button></div><textarea id="frc" placeholder="Seu código aparece aqui" readonly></textarea><div class="frr"><button id="frcp">Copiar código</button></div><textarea id="fri" placeholder="Cole aqui o código do amigo"></textarea><div class="frr"><button id="frok">Conectar</button></div><div class="note">Anfitrião: Criar sala, envie o código, cole a resposta do amigo e toque em Conectar. Amigo: cole o código do anfitrião, toque em Entrar em sala e devolva o código gerado. Depois, escolha o modo Amigos no lobby e toque em JOGAR nos dois celulares.</div></div></div>
 <div id="hde"><span>Arraste os controles</span><button id="hdo">Salvar</button><button id="hdd">Padrão</button></div>
 <div id="rkp"><div class="cph"><span>Patentes</span><button id="rkx" class="nb">✕</button></div><div id="rkg"></div></div>
 <div id="ld"><div class="logo" style="margin-bottom:18px;font-size:34px">EL BRAWL<small>ROYALE</small></div><h2>Carregando...</h2><div id="lb"></div><div id="lt"></div></div>
 <div id="ov"><div class="card"><h1 id="tt">Brawl Royale</h1><p id="tx">Pule do avião de paraquedas e sobreviva contra 49 bots. Quebre caixas, pegue armas e cubos de poder e fuja da névoa roxa que encolhe.<br><br><b>Celular (deite o aparelho):</b> botão esquerdo move, botão direito mira dentro do círculo; arraste até a borda para atirar.<br><b>PC:</b> WASD + mouse (clique atira).</p><div id="rk"></div><div id="ch"><button class="sel on" data-c="0">Soldado</button><button class="sel" data-c="1">Vampiro 🧛</button><button class="sel" data-c="2">Raposa 🦊</button></div><p id="cd">Soldado: equilibrado, sem habilidade especial.</p><button id="go">Jogar</button><button id="hm">Lobby</button></div></div></div>
+<script src="https://cdn.socket.io/4.8.4/socket.io.min.js"></script>
 <script>
 const CFG0={gq:1,fps:60,sf:0,js:1,bz:1,hs:1,op:.9,zm:1,ap:1,hud:{l:null,a:null,ab:null,hb:null}};
 let cfg=JSON.parse(JSON.stringify(CFG0));try{Object.assign(cfg,JSON.parse(localStorage.getItem('br_cfg')||'{}'))}catch(_){}
@@ -307,6 +308,25 @@ function renderSt(){const b=(k,v,t2)=>'<button data-k="'+k+'" data-v="'+v+'" cla
  $('stb').innerHTML='<h4>Gráficos</h4>'+row('Qualidade',b('gq',0,'Baixo')+b('gq',1,'Médio')+b('gq',2,'Alto'))+row('Limite de FPS',b('fps',30,'30')+b('fps',45,'45')+b('fps',60,'60')+b('fps',999,'Máx'))+row('Mostrar FPS',b('sf',0,'Não')+b('sf',1,'Sim'))+'<h4>Controles</h4>'+row('Tamanho dos joysticks',st2('js'))+row('Tamanho dos botões',st2('bz'))+row('Tamanho da barra de itens',st2('hs'))+row('Opacidade dos controles',st2('op'))+row('Zoom da câmera',st2('zm'))+row('Pegar itens',b('ap',1,'Automático')+b('ap',0,'Manual'))+'<div class="frr"><button data-k="hud">Personalizar HUD</button><button data-k="reset">Restaurar padrão</button></div>'}
 function openSt(){renderSt();$('st').style.display='flex'}
 function frSt(m){$('frs').textContent=m}
+let onlineSocket=null;
+function queueOnlineX1(){
+ if(typeof window.io!=='function'){frSt('Não foi possível carregar a biblioteca de conexão. Recarregue o jogo.');return}
+ if(onlineSocket&&onlineSocket.connected){frSt('Procurando outro jogador no X1...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'});return}
+ frSt('Conectando ao servidor...');
+ onlineSocket=window.io('https://el-brawl-royale.onrender.com',{transports:['websocket','polling'],timeout:15000,reconnection:true});
+ onlineSocket.once('connect',()=>{frSt('Conectado! Procurando outro jogador...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'})});
+ onlineSocket.on('room:state',room=>{if(room&&room.mode==='x1'&&room.status==='waiting')frSt('Na fila X1: '+room.players.length+'/2 jogadores. Abra o jogo em outro dispositivo.')});
+ onlineSocket.on('match:ready',room=>{
+  if(!room||room.mode!=='x1'||room.players.length!==2)return;
+  net={host:room.players[0].id===onlineSocket.id,send(o){if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('game:relay',o)},tm:0,dm:0,hc:0};
+  mode='net';updHome();$('fr').style.display='none';toast('Oponente encontrado! Iniciando X1...');
+  startDuel(true);
+ });
+ onlineSocket.on('game:relay',message=>onNet(message));
+ onlineSocket.on('server:error',e=>frSt(e&&e.message?e.message:'Erro no servidor.'));
+ onlineSocket.on('connect_error',()=>frSt('Falha ao conectar. Tente novamente em alguns segundos.'));
+ onlineSocket.on('disconnect',()=>{if(duel&&duel.net){net=null;started=false;toHome();toast('Conexão perdida. Entre novamente na fila.')}frSt('Desconectado do servidor.')});
+}
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};let pcx=null;
 function iceDone(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,5000)})}
 function setupDC(dc,host){net={host,dc,send(o){if(dc.readyState==='open')dc.send(JSON.stringify(o))},tm:0,dm:0};dc.onopen=()=>{frSt('Conectado! Volte ao lobby e toque em JOGAR nos dois celulares.');mode='net';updHome();toast('Amigo conectado!')};dc.onmessage=e=>{try{onNet(JSON.parse(e.data))}catch(_){}};dc.onclose=()=>{net=null;if(mode==='net')mode='br';updHome();toast('Amigo desconectou')}}
@@ -738,7 +758,7 @@ $('stb').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;const k=b
  if(bt.dataset.d){const lim={js:[.6,1.5],bz:[.6,1.5],hs:[.6,1.5],op:[.3,1],zm:[.8,1.4]}[k];cfg[k]=Math.round(Math.min(lim[1],Math.max(lim[0],cfg[k]+ +bt.dataset.d))*10)/10}else cfg[k]=+bt.dataset.v;
  saveCfg();if(k==='gq')rs();renderSt()};
 $('hdo').onclick=()=>{saveCfg();closeHudEd()};$('hdd').onclick=()=>{cfg.hud={l:null,a:null,ab:null,hb:null}};
-$('frh').onclick=frHost;$('frg').onclick=frGuest;$('frok').onclick=frOk;
+$('frq').onclick=queueOnlineX1;$('frh').onclick=frHost;$('frg').onclick=frGuest;$('frok').onclick=frOk;
 $('frcp').onclick=()=>{const tx=$('frc');tx.select();try{navigator.clipboard.writeText(tx.value)}catch(_){try{document.execCommand('copy')}catch(__){}}toast('Código copiado!')};
 applyPV();
 showRank();updHome();
