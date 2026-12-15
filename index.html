@@ -349,7 +349,7 @@ function queueOnlineX1(){
   onlineSocket.on('server:error',e=>frSt(e&&e.message?e.message:'Erro no servidor.'));
   onlineSocket.on('connect_error',e=>frSt('Falha ao conectar: '+(e&&e.message?e.message:'tente novamente.')));
   onlineSocket.on('disconnect',()=>{
-   if(duel&&duel.net){onOpponentDisconnected()}
+   if(duel&&duel.net){net=null;started=false;toHome();toast('Sua conexão caiu. Entre novamente na fila.')}
    if(onlineQueuePending)frSt('Reconectando ao servidor...');
    else frSt('Desconectado do servidor.');
   });
