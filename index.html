@@ -179,7 +179,7 @@ function push(o){if(gd)buildG();for(const q of nearQ(o.x,o.y,o.r+2)){if(q.hp!==u
 const WP=[{n:'Pistola',am:3,rl:1.1,cd:.4,d:22,sp:620,l:.72,n2:1,sr:0,c:'#ffe066'},{n:'Escopeta',am:3,rl:1.3,cd:.8,d:11,sp:560,l:.4,n2:5,sr:.5,c:'#ff9f43'},{n:'Sniper',am:2,rl:1.6,cd:1,d:58,sp:1100,l:.8,n2:1,sr:0,c:'#7df9ff'},{n:'Metralhadora',am:12,rl:.3,cd:.12,d:9,sp:650,l:.6,n2:1,sr:.12,c:'#ff6b6b'},{n:'Fuzil',am:8,rl:.5,cd:.17,d:15,sp:720,l:.65,n2:1,sr:.07,c:'#b6e35a'},{n:'Bazuca',am:1,rl:3,cd:1,d:62,sp:430,l:1.05,n2:1,sr:0,c:'#ff5a3c',ex:100},{n:'Revólver',am:6,rl:.7,cd:.5,d:30,sp:820,l:.7,n2:1,sr:.02,c:'#ffd27d'},{n:'Machado Solar',am:1,rl:.05,cd:.7,d:48,sp:1,l:125,n2:0,sr:0,c:'#f0c93a',m:1,rg:125,ar:1.15,kn:170},{n:'Cajado Solar',am:2,rl:1.4,cd:.6,d:38,sp:480,l:.85,n2:1,sr:0,c:'#ffb02e',ex:75},{n:'Facão Dragão',am:1,rl:.05,cd:.32,d:26,sp:1,l:95,n2:0,sr:0,c:'#2f9e8a',m:1,rg:95,ar:.95,kn:70}];
 function sh(f,a){const w=WP[f.wp];if(w.m){if(f.cd>0||f.stn>0)return;f.cd=f.bot&&!f.ally&&!f.duel?w.cd*1.8+.2:w.cd;f.a=a;f.sw=.18;for(const o of F){if(o===f||o.tm===f.tm||o.dead||o.fs!==2)continue;const dx=o.x-f.x,dy=o.y-f.y,ao=Math.atan2(dy,dx);if(Math.hypot(dx,dy)<w.rg+o.r&&Math.abs(Math.atan2(Math.sin(ao-a),Math.cos(ao-a)))<w.ar){o.by=f;dmg(o,w.d*(1+.1*f.cb)*(f.bot&&!f.ally?.6:1));kb(o,f.x,f.y,w.kn)}}brk(f.x+Math.cos(a)*w.rg*.6,f.y+Math.sin(a)*w.rg*.6,w.rg*.7,2);fxs.push({x:f.x,y:f.y,a,r:w.rg,t:0,k:1});return}if(f.ammo>=1&&f.cd<=0){f.ammo--;f.cd=f.ally||f.duel?w.cd*1.3+.15:f.bot?w.cd*2.5+.8:w.cd;f.a=a;for(let i=0;i<w.n2;i++){const b=a+(w.n2>1?(i/(w.n2-1)-.5)*w.sr:R(-w.sr/2,w.sr/2)),c=Math.cos(b),s=Math.sin(b);bul.push({x:f.x+c*f.r,y:f.y+s*f.r,vx:c*w.sp,vy:s*w.sp,l:w.l,o:f,d:w.d*(1+.1*f.cb)*(f.ally?.85:f.duel?.8:f.bot?.55:1),c:f.wsk?f.wsk.c:w.c,tr:f.wsk?1:0,ex:w.ex})}}}
 function assist(f,a,c){let best=null,bd=WP[f.wp].sp*WP[f.wp].l;for(const o of F)if(o!==f&&o.tm!==f.tm&&!o.dead&&o.fs===2){const d=Math.hypot(o.x-f.x,o.y-f.y),ao=Math.atan2(o.y-f.y,o.x-f.x);if(d<bd&&Math.abs(Math.atan2(Math.sin(ao-a),Math.cos(ao-a)))<c){bd=d;best=o}}return best?Math.atan2(best.y-f.y,best.x-f.x):a}
-function dmg(f,n){if(f.net){if(!nb&&net)net.dm+=n;return}if(f.dead||f.inv>0||lobby)return;if(f.sh>0)n*=.35;f.hp-=n;f.lh=t;f.fl=.12;if(f.hp<=0){f.dead=true;alive--;if(f.by===P&&f!==P)kills++;for(const w of f.ws)if(w>0)guns.push({x:f.x+R(-30,30),y:f.y+R(-30,30),w,no:null,until:0});if(f.gr>0)guns.push({x:f.x+R(-30,30),y:f.y+R(-30,30),it:'g',no:null,until:0});for(let i=0;i<=f.cb;i++)cubes.push({x:f.x+R(-40,40),y:f.y+R(-40,40)});if(duel)duelDeath(f);else if(f.tm===0&&!F.some(q=>!q.dead&&q.tm===0)){rank=alive+1;end(false)}}}
+function dmg(f,n){if(f.net){if(net)net.dm+=n;return}if(f.dead||f.inv>0||lobby)return;if(f.sh>0)n*=.35;f.hp-=n;f.lh=t;f.fl=.12;if(f.hp<=0){f.dead=true;alive--;if(f.by===P&&f!==P)kills++;for(const w of f.ws)if(w>0)guns.push({x:f.x+R(-30,30),y:f.y+R(-30,30),w,no:null,until:0});if(f.gr>0)guns.push({x:f.x+R(-30,30),y:f.y+R(-30,30),it:'g',no:null,until:0});for(let i=0;i<=f.cb;i++)cubes.push({x:f.x+R(-40,40),y:f.y+R(-40,40)});if(duel)duelDeath(f);else if(f.tm===0&&!F.some(q=>!q.dead&&q.tm===0)){rank=alive+1;end(false)}}}
 function end(win){over=true;setTimeout(()=>{document.getElementById('tt').textContent=win?'Vitória! 🏆':(duel?'Derrota':'Você ficou em #'+rank);document.getElementById('tx').textContent=win?'Você foi o último brawler de pé!':'Quebre mais caixas cedo para ganhar poder e fique perto do centro da zona.';document.getElementById('go').textContent='Jogar de novo';const dr=duel?(rank===1?25:-12):rpGain(rank,kills);rp=Math.max(0,rp+dr);const dc=duel?(rank===1?60:20):kills*8+Math.max(0,51-rank);coins+=dc;saveRP();document.getElementById('tx').textContent='Posição #'+rank+' • Abates: '+kills+' • '+(dr>=0?'+':'')+dr+' PR • +'+dc+' moedas • Patente: '+RK[rk(rp)].n;showRank();ov.style.display='flex'},win?400:1200)}
 // entrada
 const sticks={},keys={},mouse={d:false,x:0,y:0};let touch=matchMedia('(pointer:coarse)').matches;
@@ -315,13 +315,21 @@ function queueOnlineX1(){
  frSt('Conectando ao servidor...');
  onlineSocket=window.io('https://el-brawl-royale.onrender.com',{transports:['websocket','polling'],timeout:15000,reconnection:true});
  onlineSocket.once('connect',()=>{frSt('Conectado! Procurando outro jogador...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'})});
- onlineSocket.on('room:state',room=>{if(room&&room.mode==='x1'&&room.status==='waiting')frSt('Na fila X1: '+room.players.length+'/2 jogadores. Abra o jogo em outro dispositivo.')});
- onlineSocket.on('match:ready',room=>{
-  if(!room||room.mode!=='x1'||room.players.length!==2)return;
+ let x1Started=false;
+ function beginOnlineX1(room){
+  if(x1Started||!room||room.mode!=='x1'||room.status!=='ready'||!room.players||room.players.length!==2)return;
+  x1Started=true;
   net={host:room.players[0].id===onlineSocket.id,send(o){if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('game:relay',o)},tm:0,dm:0,hc:0};
   mode='net';updHome();$('fr').style.display='none';toast('Oponente encontrado! Iniciando X1...');
   startDuel(true);
+ }
+ onlineSocket.on('room:state',room=>{
+  if(!room||room.mode!=='x1')return;
+  if(room.status==='waiting')frSt('Na fila X1: '+room.players.length+'/2 jogadores. Aguardando adversário...');
+  if(room.status==='ready')beginOnlineX1(room);
  });
+ onlineSocket.on('room:joined',room=>beginOnlineX1(room));
+ onlineSocket.on('match:ready',beginOnlineX1);
  onlineSocket.on('game:relay',message=>onNet(message));
  onlineSocket.on('server:error',e=>frSt(e&&e.message?e.message:'Erro no servidor.'));
  onlineSocket.on('connect_error',()=>frSt('Falha ao conectar. Tente novamente em alguns segundos.'));
