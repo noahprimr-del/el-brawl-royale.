@@ -314,7 +314,10 @@ function beginOnlineX1(room){
  if(!onlineSocket||!onlineSocket.connected)return;
  onlineX1Started=true;
  net={host:room.players[0].id===onlineSocket.id,send(o){if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('game:relay',o)},tm:0,dm:0,hc:0};
- mode='net';updHome();$('fr').style.display='none';toast('Oponente encontrado! Iniciando X1...');
+ mode='net';updHome();
+ // Fecha todas as telas do lobby antes de iniciar a arena online.
+ $('fr').style.display='none';$('home').style.display='none';$('ld').style.display='none';ov.style.display='none';
+ toast('Oponente encontrado! Iniciando X1...');
  startDuel(true);
 }
 function queueOnlineX1(){
