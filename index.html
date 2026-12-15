@@ -317,7 +317,8 @@ function queueOnlineX1(){
  onlineSocket.once('connect',()=>{frSt('Conectado! Procurando outro jogador...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'})});
  let x1Started=false;
  function beginOnlineX1(room){
-  if(x1Started||!room||room.mode!=='x1'||room.status!=='ready'||!room.players||room.players.length!==2)return;
+  if(x1Started||!room||room.mode!=='x1'||!Array.isArray(room.players)||room.players.length<2)return;
+  if(room.status!=='ready'&&room.players.length<2)return;
   x1Started=true;
   net={host:room.players[0].id===onlineSocket.id,send(o){if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('game:relay',o)},tm:0,dm:0,hc:0};
   mode='net';updHome();$('fr').style.display='none';toast('Oponente encontrado! Iniciando X1...');
