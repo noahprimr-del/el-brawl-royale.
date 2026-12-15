@@ -92,6 +92,15 @@ io.on('connection', socket => {
       io.to(room.id).emit('room:state', publicRoom(room));
     }
   });
+  socket.on('game:relay', message => {
+    const id = socketRoom.get(socket.id), room = rooms.get(id);
+    if (!room || room.mode !== 'x1' || room.status !== 'ready') return;
+    if (!message || typeof message !== 'object' || Array.isArray(message)) return;
+    let size;
+    try { size = Buffer.byteLength(JSON.stringify(message), 'utf8'); } catch (_) { return; }
+    if (size > 24000) return;
+    socket.to(id).emit('game:relay', message);
+  });
   socket.on('room:leave', () => { waiting.delete(socket.id); leaveRoom(socket); });
   socket.on('player:ready', value => {
     const id = socketRoom.get(socket.id), room = rooms.get(id), player = room && room.players.get(socket.id);
