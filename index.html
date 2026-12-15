@@ -308,14 +308,13 @@ function renderSt(){const b=(k,v,t2)=>'<button data-k="'+k+'" data-v="'+v+'" cla
  $('stb').innerHTML='<h4>Gráficos</h4>'+row('Qualidade',b('gq',0,'Baixo')+b('gq',1,'Médio')+b('gq',2,'Alto'))+row('Limite de FPS',b('fps',30,'30')+b('fps',45,'45')+b('fps',60,'60')+b('fps',999,'Máx'))+row('Mostrar FPS',b('sf',0,'Não')+b('sf',1,'Sim'))+'<h4>Controles</h4>'+row('Tamanho dos joysticks',st2('js'))+row('Tamanho dos botões',st2('bz'))+row('Tamanho da barra de itens',st2('hs'))+row('Opacidade dos controles',st2('op'))+row('Zoom da câmera',st2('zm'))+row('Pegar itens',b('ap',1,'Automático')+b('ap',0,'Manual'))+'<div class="frr"><button data-k="hud">Personalizar HUD</button><button data-k="reset">Restaurar padrão</button></div>'}
 function openSt(){renderSt();$('st').style.display='flex'}
 function frSt(m){$('frs').textContent=m}
-let onlineSocket=null,onlineX1Started=false,onlineX1HandlersAttached=false;
+let onlineSocket=null,onlineX1Started=false,onlineX1HandlersAttached=false,onlineQueuePending=false;
 function beginOnlineX1(room){
  if(onlineX1Started||!room||room.mode!=='x1'||!Array.isArray(room.players)||room.players.length<2)return;
  if(!onlineSocket||!onlineSocket.connected)return;
- onlineX1Started=true;
+ onlineX1Started=true;onlineQueuePending=false;
  net={host:room.players[0].id===onlineSocket.id,send(o){if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('game:relay',o)},tm:0,dm:0,hc:0};
  mode='net';updHome();
- // Fecha todas as telas do lobby antes de iniciar a arena online.
  $('fr').style.display='none';$('home').style.display='none';$('ld').style.display='none';ov.style.display='none';
  toast('Oponente encontrado! Iniciando X1...');
  startDuel(true);
@@ -323,13 +322,19 @@ function beginOnlineX1(room){
 function queueOnlineX1(){
  if(typeof window.io!=='function'){frSt('Biblioteca de conexão não carregou. Recarregue o jogo.');return}
  onlineX1Started=false;
+ onlineQueuePending=true;
  frSt('Conectando ao servidor...');
  if(!onlineSocket){
   onlineSocket=window.io('https://el-brawl-royale.onrender.com',{transports:['websocket','polling'],timeout:20000,reconnection:true});
  }
  if(!onlineX1HandlersAttached){
   onlineX1HandlersAttached=true;
-  onlineSocket.on('connect',()=>{frSt('Conectado! Procurando outro jogador...');onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'})});
+  onlineSocket.on('connect',()=>{
+   if(!onlineQueuePending)return;
+   onlineQueuePending=false;
+   frSt('Conectado! Procurando outro jogador...');
+   onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'});
+  });
   onlineSocket.on('room:joined',room=>{if(room&&room.players)frSt('Na fila X1: '+room.players.length+'/2 jogadores.');beginOnlineX1(room)});
   onlineSocket.on('room:state',room=>{
    if(!room||room.mode!=='x1')return;
@@ -340,12 +345,21 @@ function queueOnlineX1(){
   onlineSocket.on('game:relay',message=>onNet(message));
   onlineSocket.on('server:error',e=>frSt(e&&e.message?e.message:'Erro no servidor.'));
   onlineSocket.on('connect_error',e=>frSt('Falha ao conectar: '+(e&&e.message?e.message:'tente novamente.')));
-  onlineSocket.on('disconnect',()=>{if(duel&&duel.net){net=null;started=false;toHome();toast('Conexão perdida. Entre novamente na fila.')}frSt('Desconectado do servidor.')});
+  onlineSocket.on('disconnect',()=>{
+   if(duel&&duel.net){net=null;started=false;toHome();toast('Conexão perdida. Entre novamente na fila.')}
+   if(onlineQueuePending)frSt('Reconectando ao servidor...');
+   else frSt('Desconectado do servidor.');
+  });
  }
+ // Se o evento "connect" ocorrer entre a criação do socket e este teste,
+ // o listener já terá enviado a fila e zerado onlineQueuePending.
  if(onlineSocket.connected){
-  frSt('Conectado! Procurando outro jogador...');
-  onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'});
- }else if(onlineSocket.active===false){
+  if(onlineQueuePending){
+   onlineQueuePending=false;
+   frSt('Conectado! Procurando outro jogador...');
+   onlineSocket.emit('queue:join',{mode:'x1',name:'Jogador'});
+  }
+ }else if(!onlineSocket.active){
   onlineSocket.connect();
  }
 }
