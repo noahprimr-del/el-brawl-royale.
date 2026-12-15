@@ -52,6 +52,10 @@ function leaveRoom(socket) {
   socket.leave(id);
   if (!room) return;
   room.players.delete(socket.id);
+  if (room.mode === 'x1' && room.status === 'ready' && room.players.size === 1) {
+    room.status = 'finished';
+    socket.to(id).emit('player:disconnected', { id: socket.id, reason: 'disconnect' });
+  }
   io.to(id).emit('room:state', publicRoom(room));
   if (!room.players.size) rooms.delete(id);
 }
@@ -97,6 +101,9 @@ io.on('connection', socket => {
     socket.emit('room:joined', snapshot);
     io.to(room.id).emit('room:state', snapshot);
     if (room.status === 'ready') io.to(room.id).emit('match:ready', snapshot);
+  });
+  socket.on('net:ping', (sentAt, ack) => {
+    if (typeof ack === 'function') ack({ sentAt: Number(sentAt) || 0, serverAt: Date.now() });
   });
   socket.on('game:relay', message => {
     const id = socketRoom.get(socket.id), room = rooms.get(id);
