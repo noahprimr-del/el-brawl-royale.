@@ -183,6 +183,35 @@ body{background:#07111f}
  .pl{gap:6px}
 }
 #c3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none;display:block}
+
+/* Lobby landscape refresh + sharper canvas rendering */
+@media (orientation:landscape) and (max-height:650px){
+ #home{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:4px;padding:clamp(7px,1.5vh,14px) clamp(12px,2.2vw,30px)}
+ .htop{grid-row:1;align-items:center;min-height:0}
+ .pc{width:clamp(190px,26vw,290px);max-width:30vw;padding:8px 12px}
+ .pc .pn{font-size:11px}
+ #rk svg{width:16px;height:18px}
+ .logo{font-size:clamp(25px,5vh,42px)}
+ .cur{align-items:center;flex-wrap:nowrap;gap:8px}
+ .cur span{font-size:clamp(12px,1.7vw,16px);padding:8px 12px;white-space:nowrap}
+ .hmid{grid-row:2;min-height:0;gap:2px;justify-content:center;padding:0}
+ #hc{width:min(31vh,230px,24vw);height:auto;max-height:31vh;flex:none}
+ #hn{font-size:clamp(16px,2.5vh,22px);padding:5px 18px;margin-top:0}
+ #cdh{max-width:min(60vw,520px)}
+ #cdh p{font-size:clamp(10px,1.5vh,12px);max-height:5vh;margin:0}
+ .hbot{grid-row:3;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+ .nav{display:flex;flex-wrap:nowrap;gap:clamp(4px,.8vw,10px);min-width:0}
+ .nb{font-size:clamp(15px,2.2vh,20px);padding:clamp(5px,1vh,9px) clamp(7px,1vw,13px);white-space:nowrap}
+ .nb small{font-size:clamp(9px,1.35vh,11px)}
+ .pl{display:flex;flex-wrap:nowrap;gap:10px;align-items:stretch;min-width:0}
+ .mode{min-width:clamp(155px,22vw,270px);padding:9px 13px;font-size:clamp(12px,1.8vh,16px)}
+ .mode small{font-size:clamp(10px,1.4vh,12px)}
+ #play{font-size:clamp(21px,3.5vh,30px);padding:8px clamp(20px,3vw,42px);white-space:nowrap}
+}
+@media (orientation:landscape) and (max-height:430px){
+ .pc{padding:5px 8px}.hbot{gap:6px}.nav{gap:4px}.nb{padding:4px 6px}
+ .mode{min-width:140px;padding:6px 8px}#play{padding:6px 18px}
+}
 </style>
 </head>
 <body>
@@ -208,7 +237,7 @@ let cfg=JSON.parse(JSON.stringify(CFG0));try{Object.assign(cfg,JSON.parse(localS
 function saveCfg(){try{localStorage.setItem('br_cfg',JSON.stringify(cfg))}catch(_){}}
 const cv=document.getElementById('c'),ov=document.getElementById('ov');let g=cv.getContext('2d');
 let W,H,dpr,rot=false;
-function rs(){dpr=[.6,Math.min(devicePixelRatio||1,1.25),Math.min(devicePixelRatio||1,2)][cfg.gq]||1;W=Math.max(1,Math.floor(innerWidth));H=Math.max(1,Math.floor(innerHeight));rot=false;const rt=document.getElementById('root');rt.style.cssText='width:100vw;height:100dvh;transform:none';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';rt.style.setProperty('--vh',H/100+'px');rt.style.setProperty('--vw',W/100+'px');cv.width=W*dpr;cv.height=H*dpr}
+function rs(){dpr=[1,Math.min(devicePixelRatio||1,2),Math.min(devicePixelRatio||1,2.5)][cfg.gq]||1;W=Math.max(1,Math.floor(innerWidth));H=Math.max(1,Math.floor(innerHeight));rot=false;const rt=document.getElementById('root');rt.style.cssText='width:100vw;height:100dvh;transform:none';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';rt.style.setProperty('--vh',H/100+'px');rt.style.setProperty('--vw',W/100+'px');cv.width=W*dpr;cv.height=H*dpr}
 addEventListener('resize',rs);rs();
 const R=(a,b)=>a+Math.random()*(b-a),S=5000,C=S/2,COL=['#ff5a5f','#ffb703','#8338ec','#06d6a0','#ff8fab','#fb8500','#3a86ff','#e63946','#2ec4b6'];
 let F,P,walls,boxes,bushes,bul,cubes,guns,t,zone,over,alive,rank,pl,jumpReq=false,pick=0,casts=[0,0,0],fxs=[],lobby=false,lt=30,lc=8,egg={hp:3,fl:0},intro=0,houses=[],duel=null,mode='br',nb=0,fpsA=60,VX=0,VY=0,VW=0,VH=0,hudEd=false,hdrag=null,last=0,started=false;
