@@ -935,7 +935,8 @@ function draw(){
 function loop(ts){const el=ts-last;if(cfg.fps<999&&el<1000/cfg.fps-2){requestAnimationFrame(loop);return}const dt=Math.min(.05,el/1000||0);last=ts;fpsA=fpsA*.9+(1000/Math.max(1,el))*.1;if(started){upd(dt);draw()}else if(hudEd)drawHudEd();else if($('home').style.display!=='none'){drawHome(ts);render3DHome(ts);if($('cp').style.display==='flex')drawCP(ts);if($('sh').style.display==='flex')drawStore(ts);if($('sq').style.display==='flex')drawSquad(ts)}requestAnimationFrame(loop)}
 document.querySelectorAll('.sel').forEach(b=>b.onclick=()=>{pick=+b.dataset.c;updHome();document.querySelectorAll('.sel').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('cd').textContent=pick===2?'Raposa de 8 caudas: 🔥 bola de fogo (Q), 🐾 garras (E) e 🌀 nova das caudas com velocidade extra (R).':pick?'Vampiro: 🩸 sugar sangue (segure Q), 🦇 enxame de morcegos (E) e 💨 forma de morcego, um pulo rápido (R).':'Soldado: equilibrado, sem habilidade especial.'});
 const $=id=>document.getElementById(id);
-threeReady=false;$('hc').style.opacity='1';$('c3d').style.display='none';
+$('hc').style.opacity='1';$('c3d').style.display='none';
+if(window.THREE){initThreeCharacters()}else{const threeScript=document.querySelector('script[src*="three.min.js"]');if(threeScript)threeScript.addEventListener('load',()=>initThreeCharacters(),{once:true});}
 $('rkh').appendChild($('rk'));$('chh').appendChild($('ch'));$('cdh').appendChild($('cd'));
 for(let i=0;i<20;i++)$('lb').appendChild(document.createElement('i'));
 const TIPS=['Dica: no celular, use o controle esquerdo para mover e o direito para mirar.','Dica: arraste a mira até a borda do círculo para atirar.','Dica: fique dentro da zona segura. A névoa roxa causa dano.','Dica: quebre caixas para achar cubos de poder, armas e kits médicos.','Dica: no lobby, acerte o ovo 3 vezes para começar a partida.','Dica: durante a queda de paraquedas você pode mirar e escolher onde pousar.'];
