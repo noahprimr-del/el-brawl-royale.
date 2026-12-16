@@ -166,11 +166,11 @@ body{background:#07111f}
 
 
 /* Layout de jogo em paisagem: mantém proporção ampla e evita deformar o HUD */
+#rotateHint{display:none;position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at center,#172c45,#080d18 75%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px;box-sizing:border-box;font:700 18px system-ui}
 @media (orientation:portrait) and (max-width:700px){
- #rotateHint{display:flex}
+ #rotateHint{display:flex!important}
  #home{display:none!important}
 }
-#rotateHint{display:none;position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at center,#172c45,#080d18 75%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px;box-sizing:border-box;font:700 18px system-ui}
 #rotateHint .rh-card{max-width:300px}
 #rotateHint .rh-icon{font-size:54px;display:block;margin-bottom:14px;animation:turnphone 1.8s ease-in-out infinite}
 @keyframes turnphone{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
