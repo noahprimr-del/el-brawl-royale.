@@ -800,7 +800,7 @@ function drawChar(f){g.rotate(f.a);bp(f.st,f.skn);const hc=f.vamp?'#eadfee':f.fo
  for(const[hx,hy]of[[18,-4],[29,4]]){const sy=hy<0?-15:15;g.strokeStyle='#222';g.lineWidth=9;g.beginPath();g.moveTo(2,sy);g.lineTo(hx,hy);g.stroke();g.strokeStyle=hc;g.lineWidth=4;g.stroke()}
  wpn(f.wp||0,f.wsk,0);
  if(f.fox){g.fillStyle=hc;g.lineWidth=4;for(const s of[-1,1]){g.beginPath();g.moveTo(-2,s*10);g.lineTo(14,s*30);g.lineTo(15,s*8);g.closePath();g.fill();g.stroke();g.fillStyle='#ffb3c1';g.beginPath();g.moveTo(5,s*14);g.lineTo(12,s*24);g.lineTo(12,s*13);g.closePath();g.fill();g.fillStyle=hc}}
- g.fillStyle=hc;g.strokeStyle='#222';g.lineWidth=4;g.beginPath();g.arc(0,0,20,0,7);g.fill();g.stroke();
+ const avatarGrad=g.createRadialGradient(-7,-9,2,1,2,25);avatarGrad.addColorStop(0,'#fff');avatarGrad.addColorStop(.2,shadeColor(hc,.25));avatarGrad.addColorStop(.72,hc);avatarGrad.addColorStop(1,shadeColor(hc,-.42));g.fillStyle=avatarGrad;g.strokeStyle='#182033';g.lineWidth=4;g.beginPath();g.ellipse(0,1,20,18,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.ellipse(-7,-9,7,4,-.35,0,7);g.fill();
  if(f.vamp){g.fillStyle='#1a1020';g.beginPath();g.arc(0,0,19,1.7,4.58);g.closePath();g.fill()}
  if(f.fox){g.fillStyle='#fff';g.beginPath();g.ellipse(15,0,6,4.5,0,0,7);g.fill();g.fillStyle='#222';g.beginPath();g.arc(20,0,2.4,0,7);g.fill()}ext(f);
  g.fillStyle=f.vamp?'#e0102a':f.gol?'#ffb02e':'#222';g.beginPath();g.arc(8,-6,3,0,7);g.arc(8,6,3,0,7);g.fill();
