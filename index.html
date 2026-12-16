@@ -165,35 +165,28 @@ body{background:#07111f}
 @media(prefers-reduced-motion:reduce){#home .pc,#home .cur,.logo,#home .hbot,#play{animation:none!important}}
 
 
-/* Correções de layout mobile: não forçar rotação do aparelho */
-@media (orientation:portrait) and (max-width:600px){
- #home{min-height:100dvh;padding:max(9px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
- .htop{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"profile currency" "logo logo";align-items:center;gap:7px}
- .htop>.pc{grid-area:profile;width:auto;max-width:44vw;min-width:0}
- .htop>.logo{grid-area:logo;position:static;transform:none;text-align:center;font-size:clamp(20px,6vw,28px)!important;padding:4px 0}
- .htop>.cur{grid-area:currency;gap:4px;align-items:center;max-width:52vw}
- .cur span{font-size:11px;padding:5px 7px}
- .nb{font-size:15px;padding:6px 7px}
- .hmid{flex:1;min-height:0;justify-content:center;gap:4px;padding:4px 0}
- #hc{width:min(21dvh,42vw,150px);max-height:21dvh}
- #hn{font-size:17px;padding:5px 12px}
- #cdh{width:100%;max-width:94vw}
- #cdh p{font-size:10px;max-height:7dvh;margin:2px 0;padding:5px 8px}
- .hbot{width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:9px}
- .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
- .nav .nb{min-width:0;width:100%;font-size:16px;padding:7px 3px}
- .nav .nb small{font-size:9px;white-space:nowrap}
- .pl{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
- .mode{min-width:0;font-size:12px;padding:9px 8px}
- #play{font-size:21px;padding:9px 15px;white-space:nowrap}
+/* Layout de jogo em paisagem: mantém proporção ampla e evita deformar o HUD */
+@media (orientation:portrait) and (max-width:700px){
+ #rotateHint{display:flex}
+ #home{display:none!important}
 }
-@media (orientation:portrait) and (max-width:380px){.cur span{font-size:10px;padding:4px 5px}.htop>.pc{padding:5px 7px}.pc .pn{font-size:9px}.nav .nb small{font-size:8px}.mode{font-size:10px}}
-
+#rotateHint{display:none;position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at center,#172c45,#080d18 75%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px;box-sizing:border-box;font:700 18px system-ui}
+#rotateHint .rh-card{max-width:300px}
+#rotateHint .rh-icon{font-size:54px;display:block;margin-bottom:14px;animation:turnphone 1.8s ease-in-out infinite}
+@keyframes turnphone{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+@media (orientation:landscape) and (max-height:520px){
+ #home{padding:6px 12px}
+ #hc{width:min(35dvh,220px);max-height:35dvh}
+ .htop{align-items:center}
+ .hbot{gap:5px}
+ .nav .nb{padding:5px 7px}
+ .pl{gap:6px}
+}
 #c3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none;display:block}
 </style>
 </head>
 <body>
-<div id="netping" style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:80;display:none;padding:5px 10px;border-radius:12px;background:#101827cc;color:#fff;font:700 13px Arial;pointer-events:none">-- ms</div>
+<div id="rotateHint"><div class="rh-card"><span class="rh-icon">📱</span>Gire o celular para jogar<br><small style="display:block;margin-top:10px;font-weight:500;opacity:.8">EL BRAWL ROYALE foi feito para tela 16:9 na horizontal.</small></div></div>\n<div id="netping" style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:80;display:none;padding:5px 10px;border-radius:12px;background:#101827cc;color:#fff;font:700 13px Arial;pointer-events:none">-- ms</div>
 <div id="root"><canvas id="c"></canvas><canvas id="c3d"></canvas>
 <div id="home"><div class="htop"><div class="pc"><div class="pn">Você</div><div id="rkh"></div></div><div class="logo">EL BRAWL<small>ROYALE</small></div><div class="cur"><span id="hcoin"></span><span id="hpr"></span><button class="nb" id="gear">⚙</button></div></div>
 <div class="hmid"><canvas id="hc" width="300" height="300"></canvas><div id="hn"></div><div id="chh"></div><div id="cdh"></div></div>
@@ -837,7 +830,7 @@ function draw(){
 function loop(ts){const el=ts-last;if(cfg.fps<999&&el<1000/cfg.fps-2){requestAnimationFrame(loop);return}const dt=Math.min(.05,el/1000||0);last=ts;fpsA=fpsA*.9+(1000/Math.max(1,el))*.1;if(started){upd(dt);draw()}else if(hudEd)drawHudEd();else if($('home').style.display!=='none'){drawHome(ts);render3DHome(ts);if($('cp').style.display==='flex')drawCP(ts);if($('sh').style.display==='flex')drawStore(ts);if($('sq').style.display==='flex')drawSquad(ts)}requestAnimationFrame(loop)}
 document.querySelectorAll('.sel').forEach(b=>b.onclick=()=>{pick=+b.dataset.c;updHome();document.querySelectorAll('.sel').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('cd').textContent=pick===2?'Raposa de 8 caudas: 🔥 bola de fogo (Q), 🐾 garras (E) e 🌀 nova das caudas com velocidade extra (R).':pick?'Vampiro: 🩸 sugar sangue (segure Q), 🦇 enxame de morcegos (E) e 💨 forma de morcego, um pulo rápido (R).':'Soldado: equilibrado, sem habilidade especial.'});
 const $=id=>document.getElementById(id);
-if(window.THREE)initThreeCharacters();else window.addEventListener('load',initThreeCharacters,{once:true});
+threeReady=false;$('hc').style.opacity='1';$('c3d').style.display='none';
 $('rkh').appendChild($('rk'));$('chh').appendChild($('ch'));$('cdh').appendChild($('cd'));
 for(let i=0;i<20;i++)$('lb').appendChild(document.createElement('i'));
 const TIPS=['Dica: no celular, use o controle esquerdo para mover e o direito para mirar.','Dica: arraste a mira até a borda do círculo para atirar.','Dica: fique dentro da zona segura. A névoa roxa causa dano.','Dica: quebre caixas para achar cubos de poder, armas e kits médicos.','Dica: no lobby, acerte o ovo 3 vezes para começar a partida.','Dica: durante a queda de paraquedas você pode mirar e escolher onde pousar.'];
